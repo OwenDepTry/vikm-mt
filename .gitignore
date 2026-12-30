@@ -1,0 +1,6 @@
+# Không đăng lại dữ liệu: hai bộ chưa ghi giấy phép
+data/
+outputs/
+__pycache__/
+.pytest_cache/
+.venv/
