@@ -21,6 +21,8 @@ def main():
     ap.add_argument("--model", default="facebook/nllb-200-distilled-600M")
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--beams", type=int, default=4)
+    ap.add_argument("--no-repeat-ngram", type=int, default=0,
+                    help="cấm lặp lại cụm N token; 0 là tắt")
     ap.add_argument("--limit", type=int, help="chỉ dịch N câu đầu để chạy thử")
     args = ap.parse_args()
 
@@ -44,7 +46,8 @@ def main():
                     truncation=True, max_length=512).to(device)
         with torch.inference_mode():
             gen = model.generate(**batch, forced_bos_token_id=bos,
-                                 num_beams=args.beams, max_new_tokens=512)
+                                 num_beams=args.beams, max_new_tokens=512,
+                                 no_repeat_ngram_size=args.no_repeat_ngram)
         for i, text in zip(ids, tok.batch_decode(gen, skip_special_tokens=True)):
             outputs[i] = " ".join(text.split())
         print(f"{min(start + args.batch_size, len(order))}/{len(order)}", flush=True)

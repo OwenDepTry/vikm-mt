@@ -22,20 +22,26 @@ def main():
     ap.add_argument("--data", type=Path, default=Path("data/processed"))
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--limit", type=int, help="chỉ N câu đầu mỗi tập")
+    ap.add_argument("--no-repeat-ngram", type=int, default=0)
+    ap.add_argument("--score-only", action="store_true",
+                    help="chấm lại bản dịch có sẵn trong outputs/")
     args = ap.parse_args()
 
-    report = {"model": args.model, "limit": args.limit, "scores": {}}
+    report = {"model": args.model, "limit": args.limit,
+              "no_repeat_ngram": args.no_repeat_ngram, "scores": {}}
     for test in args.tests:
         ref = args.data / f"{test}.test.jsonl"
         for direction in args.directions:
             hyp = Path("outputs") / f"{args.name}.{test}.{direction}.txt"
             cmd = [sys.executable, str(SCRIPTS / "translate.py"), "--data", str(ref),
                    "--direction", direction, "--out", str(hyp), "--model", args.model,
-                   "--batch-size", str(args.batch_size)]
+                   "--batch-size", str(args.batch_size),
+                   "--no-repeat-ngram", str(args.no_repeat_ngram)]
             if args.limit:
                 cmd += ["--limit", str(args.limit)]
             print(f"== {test} {direction}", flush=True)
-            subprocess.run(cmd, check=True)
+            if not args.score_only:
+                subprocess.run(cmd, check=True)
             tgt = direction.split("-")[1]
             lines = ref.read_text(encoding="utf-8").splitlines()[: args.limit]
             refs = [json.loads(line)[tgt] for line in lines]
@@ -47,9 +53,10 @@ def main():
     out = Path("results") / f"{args.name}{suffix}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print("\nMetric chính: chrF++")
+    print("\nMetric chính: chrF")
     for k, s in report["scores"].items():
-        print(f"{k:16} n={s['n']:<5} {s['chrF++']['score']:6.2f} ± {s['chrF++']['ci95']}")
+        print(f"{k:16} n={s['n']:<5} {s['chrF']['score']:6.2f} ± {s['chrF']['ci95']}"
+              f"  câu bị lặp: {s['loops']}")
     print("Đã ghi", out)
 
 

@@ -1,21 +1,38 @@
-"""Chấm bản dịch. Metric chính là chrF++ vì tiếng Khmer không tách từ bằng dấu cách.
+"""Chấm bản dịch. Metric chính là chrF, chỉ đếm n-gram ký tự.
+
+Không dùng chrF++ làm chính vì nó đếm cả n-gram từ, mà tiếng Khmer không có quy
+ước tách từ thống nhất: model viết dấu cách giữa các từ sẽ bị trừ điểm oan.
 
 python scripts/score.py --ref data/processed/news.test.jsonl --hyp out.txt --tgt km
 """
 import argparse
 import json
+import re
 
 from sacrebleu.metrics import BLEU, CHRF
 
 from textnorm import normalize
 
+_KM_SPACE = re.compile(r"(?<=[\u1780-\u17ff]) +(?=[\u1780-\u17ff])")
+
+
+def join_khmer(text):
+    """Bỏ dấu cách nằm giữa hai ký tự Khmer."""
+    return _KM_SPACE.sub("", normalize(text))
+
+
+def is_loop(text):
+    """Bản dịch bị kẹt: một đoạn 2-40 ký tự lặp liền từ 6 lần trở lên."""
+    return bool(re.search(r"(.{2,40}?)\1{5,}", re.sub(r"\s+", "", text)))
+
 
 def score(hyps, refs, tgt, n_bootstrap=1000):
     if len(hyps) != len(refs):
         raise ValueError(f"Lệch số dòng: {len(hyps)} bản dịch, {len(refs)} câu gốc")
-    hyps, refs = [normalize(h) for h in hyps], [[normalize(r) for r in refs]]
+    hyps, refs = [join_khmer(h) for h in hyps], [[join_khmer(r) for r in refs]]
     # BLEU cấp ký tự cho Khmer, 13a cho Việt: KHÔNG so được giữa hai chiều dịch.
     metrics = {
+        "chrF": CHRF(),
         "chrF++": CHRF(word_order=2),
         "BLEU": BLEU(tokenize="char" if tgt == "km" else "13a"),
     }
@@ -27,6 +44,7 @@ def score(hyps, refs, tgt, n_bootstrap=1000):
             "ci95": round(float(getattr(s, "_ci", 0)), 2),
             "signature": str(metric.get_signature()),
         }
+    result["loops"] = sum(map(is_loop, hyps))
     return result
 
 

@@ -6,10 +6,10 @@ Hiện có:
 
 - Script tải, làm sạch và chia bốn bộ dữ liệu công khai, có lọc rò rỉ giữa train và test.
 - Ba tập test (tin tức, Wikinews, văn hóa Khmer) cho cả hai chiều dịch.
-- Script dịch bằng NLLB và chấm chrF++/BLEU, kèm notebook Colab.
+- Script dịch bằng NLLB và chấm chrF/BLEU, kèm notebook Colab.
 - Bộ 40 câu cài lỗi để kiểm tra độ tin cậy của AI giám khảo.
 
-> **Trạng thái:** chưa có điểm của model dịch nào. Baseline NLLB là việc tiếp theo.
+> **Trạng thái:** đã có điểm NLLB-600M chưa fine-tune trên 200 câu đầu mỗi tập test. Chưa fine-tune model nào.
 
 ## Bắt đầu nhanh
 
@@ -44,14 +44,24 @@ Hai bộ tin tức và văn hóa **không ghi giấy phép**, nên repo chỉ c�
 
 ## Cách chấm
 
-- **chrF++ là metric chính**, vì tiếng Khmer không tách từ bằng dấu cách.
+- **chrF (chỉ đếm ký tự) là metric chính.** Bản đầu của repo dùng chrF++, nhưng NLLB viết dấu cách giữa các từ Khmer còn bản tham chiếu thì không, nên phần đếm theo từ trừ điểm oan. Metric được đổi sau khi xem kết quả đầu tiên; chrF++ và BLEU vẫn được ghi trong `results/`.
+- Dấu cách giữa hai ký tự Khmer được bỏ trước khi chấm.
+- `loops` đếm số bản dịch bị kẹt, lặp một đoạn liên tục từ 6 lần.
 - BLEU tính theo ký tự cho Khmer và theo `13a` cho Việt, nên không so được giữa hai chiều dịch hay với BLEU trong bài báo dùng cách tách từ khác.
 - Mỗi điểm kèm khoảng tin cậy 95% (bootstrap).
 - Không so thẳng điểm giữa các miền, vì độ khó của câu khác nhau. Hãy so các model trên cùng một tập test.
 
 ## Kết quả
 
-**Model dịch:** chưa có.
+**NLLB-600M chưa fine-tune**, chrF trên 200 câu đầu mỗi tập test (± khoảng tin cậy 95%):
+
+| Tập test | Vi→Km | Câu bị lặp | Km→Vi | Câu bị lặp |
+|---|---:|---:|---:|---:|
+| Tin tức | 50,6 ± 1,8 | 3 | 54,2 ± 1,9 | 0 |
+| ALT | 41,5 ± 1,9 | 5 | 45,1 ± 2,4 | 1 |
+| Văn hóa Khmer | 37,8 ± 2,5 | 18 | 47,6 ± 1,9 | 0 |
+
+Đây là chạy thử trên một phần tập test, không phải kết quả cuối. Bộ tin tức có cặp tham chiếu dịch lệch ý (ví dụ câu đầu tiên của tập test), nên điểm ở đó cũng bị kéo xuống.
 
 **AI giám khảo:** Gemini 4 Neon (cấp độ tư duy "Nâng cao") phát hiện 24/24 lỗi nghĩa cài sẵn và đánh dấu "lệch" 5/16 câu không cài lỗi. Cách làm và giới hạn: [docs/ai_judge.md](docs/ai_judge.md).
 
@@ -75,7 +85,8 @@ tests/              kiểm thử
 
 ## Việc cần làm
 
-- [ ] Baseline NLLB-600M trên ba tập test
+- [x] Chạy thử NLLB-600M trên 200 câu mỗi tập
+- [ ] Baseline NLLB-600M trên toàn bộ tập test, có và không chặn lặp
 - [ ] Fine-tune trên tin tức, đo lại trên ba tập
 - [ ] Phân loại lỗi, nhất là từ văn hóa và tên riêng
 - [ ] Hỏi giấy phép của hai bộ dữ liệu
