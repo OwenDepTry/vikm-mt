@@ -19,6 +19,7 @@ def main():
     ap.add_argument("--direction", choices=("vi-km", "km-vi"), required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--model", default="facebook/nllb-200-distilled-600M")
+    ap.add_argument("--adapter", help="thư mục LoRA do finetune.py tạo")
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--beams", type=int, default=4)
     ap.add_argument("--no-repeat-ngram", type=int, default=0,
@@ -32,7 +33,12 @@ def main():
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     tok = AutoTokenizer.from_pretrained(args.model, src_lang=CODES[src])
-    model = AutoModelForSeq2SeqLM.from_pretrained(args.model).to(device).eval()
+    model = AutoModelForSeq2SeqLM.from_pretrained(args.model)
+    if args.adapter:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, args.adapter).merge_and_unload()
+    model = model.to(device).eval()
     if device == "cuda":
         model.half()
     bos = tok.convert_tokens_to_ids(CODES[tgt])
@@ -50,7 +56,9 @@ def main():
                                  no_repeat_ngram_size=args.no_repeat_ngram)
         for i, text in zip(ids, tok.batch_decode(gen, skip_special_tokens=True)):
             outputs[i] = " ".join(text.split())
-        print(f"{min(start + args.batch_size, len(order))}/{len(order)}", flush=True)
+        done = min(start + args.batch_size, len(order))
+        if start // args.batch_size % 10 == 0 or done == len(order):
+            print(f"{done}/{len(order)}", flush=True)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("\n".join(outputs) + "\n", encoding="utf-8")

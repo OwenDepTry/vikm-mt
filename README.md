@@ -9,7 +9,7 @@ Hiện có:
 - Script dịch bằng NLLB và chấm chrF/BLEU, kèm notebook Colab.
 - Bộ 40 câu cài lỗi để kiểm tra độ tin cậy của AI giám khảo.
 
-> **Trạng thái:** đã có điểm NLLB-600M chưa fine-tune trên 200 câu đầu mỗi tập test. Chưa fine-tune model nào.
+> **Trạng thái:** đã có điểm NLLB-600M chưa fine-tune trên toàn bộ ba tập test. Chưa fine-tune model nào.
 
 ## Bắt đầu nhanh
 
@@ -28,6 +28,8 @@ python scripts/run_baseline.py --name nllb-600M --limit 200
 ```
 
 Bỏ `--limit` để chạy đủ tập test. Điểm được ghi vào `results/`, bản dịch vào `outputs/`.
+
+Chạy trọn thí nghiệm (baseline, fine-tune LoRA trên tin tức, chấm lại): mở [`notebooks/finetune_colab.ipynb`](notebooks/finetune_colab.ipynb) trên Colab, hoặc chạy `python scripts/run_experiment.py --work runs/01`. Bị ngắt thì chạy lại lệnh cũ, phần đã xong được bỏ qua.
 
 ## Dữ liệu
 
@@ -53,15 +55,15 @@ Hai bộ tin tức và văn hóa **không ghi giấy phép**, nên repo chỉ c�
 
 ## Kết quả
 
-**NLLB-600M chưa fine-tune**, chrF trên 200 câu đầu mỗi tập test (± khoảng tin cậy 95%):
+**NLLB-600M chưa fine-tune**, chrF trên toàn bộ tập test (± khoảng tin cậy 95%):
 
 | Tập test | Vi→Km | Câu bị lặp | Km→Vi | Câu bị lặp |
 |---|---:|---:|---:|---:|
-| Tin tức | 50,6 ± 1,8 | 3 | 54,2 ± 1,9 | 0 |
-| ALT | 41,5 ± 1,9 | 5 | 45,1 ± 2,4 | 1 |
-| Văn hóa Khmer | 37,8 ± 2,5 | 18 | 47,6 ± 1,9 | 0 |
+| Tin tức (2.000 câu) | 49,0 ± 0,8 | 99 | 54,1 ± 0,7 | 8 |
+| ALT (1.018 câu) | 40,5 ± 0,9 | 36 | 46,0 ± 0,8 | 2 |
+| Văn hóa Khmer (450 câu) | 36,2 ± 1,8 | 52 | 46,4 ± 1,4 | 0 |
 
-Đây là chạy thử trên một phần tập test, không phải kết quả cuối. Bộ tin tức có cặp tham chiếu dịch lệch ý (ví dụ câu đầu tiên của tập test), nên điểm ở đó cũng bị kéo xuống.
+Khi dịch sang tiếng Khmer, model hay bị kẹt và lặp một từ đến hết câu, nhiều nhất ở tập văn hóa. Nếu bỏ các câu bị lặp, điểm Vi→Km của tập văn hóa và ALT bằng nhau (42,4). Bộ tin tức có cặp tham chiếu dịch lệch ý (ví dụ câu đầu tiên của tập test), nên điểm ở đó cũng bị kéo xuống.
 
 **AI giám khảo:** Gemini 4 Neon (cấp độ tư duy "Nâng cao") phát hiện 24/24 lỗi nghĩa cài sẵn và đánh dấu "lệch" 5/16 câu không cài lỗi. Cách làm và giới hạn: [docs/ai_judge.md](docs/ai_judge.md).
 
@@ -74,6 +76,8 @@ scripts/
   translate.py      dịch một tập bằng NLLB
   score.py          chấm một bản dịch
   run_baseline.py   dịch và chấm nhiều tập một lượt
+  finetune.py       fine-tune NLLB bằng LoRA
+  run_experiment.py chạy trọn thí nghiệm, tiếp tục được khi bị ngắt
   score_judge.py    chấm AI giám khảo
   textnorm.py       chuẩn hóa văn bản, tìm câu gần trùng
 eval/judge_check/   40 câu cài lỗi, đáp án, kết quả của Gemini
@@ -85,8 +89,8 @@ tests/              kiểm thử
 
 ## Việc cần làm
 
-- [x] Chạy thử NLLB-600M trên 200 câu mỗi tập
-- [ ] Baseline NLLB-600M trên toàn bộ tập test, có và không chặn lặp
+- [x] Baseline NLLB-600M trên toàn bộ tập test
+- [ ] Thử chặn lặp khi dịch
 - [ ] Fine-tune trên tin tức, đo lại trên ba tập
 - [ ] Phân loại lỗi, nhất là từ văn hóa và tên riêng
 - [ ] Hỏi giấy phép của hai bộ dữ liệu

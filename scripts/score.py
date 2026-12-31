@@ -38,10 +38,14 @@ def score(hyps, refs, tgt, n_bootstrap=1000):
     }
     result = {}
     for name, metric in metrics.items():
-        s = metric.corpus_score(hyps, refs, n_bootstrap=n_bootstrap)
+        try:
+            s = metric.corpus_score(hyps, refs, n_bootstrap=n_bootstrap)
+            ci = round(float(getattr(s, "_ci", 0)), 2)
+        except TypeError:  # sacreBLEU 2.6 lỗi khi có mẫu bootstrap bằng 0 điểm
+            s, ci = metric.corpus_score(hyps, refs), None
         result[name] = {
             "score": round(float(s.score), 2),
-            "ci95": round(float(getattr(s, "_ci", 0)), 2),
+            "ci95": ci,
             "signature": str(metric.get_signature()),
         }
     result["loops"] = sum(map(is_loop, hyps))

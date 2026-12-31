@@ -4,3 +4,5 @@ outputs/
 __pycache__/
 .pytest_cache/
 .venv/
+checkpoints/
+smoke/

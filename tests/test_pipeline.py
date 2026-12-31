@@ -52,3 +52,8 @@ def test_khmer_word_spacing_does_not_change_score():
 def test_loop_detection():
     assert is_loop("ការ រត់ រត់ រត់ រត់ រត់ រត់ រត់")
     assert not is_loop(KM)
+
+
+def test_garbage_translation_does_not_crash():
+    refs = [KM + c for c in "កខគឃ"]
+    assert score(["x", "y", KM, "z"], refs, "km", n_bootstrap=200)["chrF"]["score"] < 60
