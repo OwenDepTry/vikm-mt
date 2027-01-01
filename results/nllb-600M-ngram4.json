@@ -1,0 +1,122 @@
+{
+  "model": "facebook/nllb-200-distilled-600M",
+  "adapter": null,
+  "limit": null,
+  "no_repeat_ngram": 4,
+  "scores": {
+    "news.vi-km": {
+      "n": 2000,
+      "chrF": {
+        "score": 51.12,
+        "ci95": 0.59,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "chrF++": {
+        "score": 42.68,
+        "ci95": 0.61,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+      },
+      "BLEU": {
+        "score": 56.5,
+        "ci95": 0.65,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:no|tok:char|smooth:exp|version:2.6.0"
+      },
+      "loops": 0
+    },
+    "news.km-vi": {
+      "n": 2000,
+      "chrF": {
+        "score": 54.29,
+        "ci95": 0.61,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "chrF++": {
+        "score": 53.84,
+        "ci95": 0.64,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+      },
+      "BLEU": {
+        "score": 34.87,
+        "ci95": 0.78,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+      },
+      "loops": 0
+    },
+    "alt.vi-km": {
+      "n": 1018,
+      "chrF": {
+        "score": 42.1,
+        "ci95": 0.68,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "chrF++": {
+        "score": 35.21,
+        "ci95": 0.72,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+      },
+      "BLEU": {
+        "score": 47.42,
+        "ci95": 0.74,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:no|tok:char|smooth:exp|version:2.6.0"
+      },
+      "loops": 0
+    },
+    "alt.km-vi": {
+      "n": 1018,
+      "chrF": {
+        "score": 46.21,
+        "ci95": 0.71,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "chrF++": {
+        "score": 45.68,
+        "ci95": 0.72,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+      },
+      "BLEU": {
+        "score": 25.87,
+        "ci95": 0.86,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+      },
+      "loops": 0
+    },
+    "culture.vi-km": {
+      "n": 450,
+      "chrF": {
+        "score": 41.71,
+        "ci95": 1.12,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "chrF++": {
+        "score": 35.07,
+        "ci95": 1.09,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+      },
+      "BLEU": {
+        "score": 47.06,
+        "ci95": 1.38,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:no|tok:char|smooth:exp|version:2.6.0"
+      },
+      "loops": 0
+    },
+    "culture.km-vi": {
+      "n": 450,
+      "chrF": {
+        "score": 46.18,
+        "ci95": 1.46,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:0|space:no|version:2.6.0"
+      },
+      "chrF++": {
+        "score": 46.02,
+        "ci95": 1.49,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0"
+      },
+      "BLEU": {
+        "score": 27.13,
+        "ci95": 1.55,
+        "signature": "nrefs:1|bs:1000|seed:12345|case:mixed|eff:no|tok:13a|smooth:exp|version:2.6.0"
+      },
+      "loops": 0
+    }
+  }
+}

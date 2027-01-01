@@ -9,7 +9,7 @@ Hiện có:
 - Script dịch bằng NLLB và chấm chrF/BLEU, kèm notebook Colab.
 - Bộ 40 câu cài lỗi để kiểm tra độ tin cậy của AI giám khảo.
 
-> **Trạng thái:** đã có điểm NLLB-600M chưa fine-tune trên toàn bộ ba tập test. Chưa fine-tune model nào.
+> **Trạng thái:** đã có điểm NLLB-600M gốc, có chặn lặp, và fine-tune trên tin tức. Trọng số đã fine-tune chưa phát hành vì bộ tin tức không ghi giấy phép.
 
 ## Bắt đầu nhanh
 
@@ -55,15 +55,34 @@ Hai bộ tin tức và văn hóa **không ghi giấy phép**, nên repo chỉ c�
 
 ## Kết quả
 
-**NLLB-600M chưa fine-tune**, chrF trên toàn bộ tập test (± khoảng tin cậy 95%):
+chrF trên toàn bộ tập test, trong ngoặc là số câu bị lặp:
 
-| Tập test | Vi→Km | Câu bị lặp | Km→Vi | Câu bị lặp |
-|---|---:|---:|---:|---:|
-| Tin tức (2.000 câu) | 49,0 ± 0,8 | 99 | 54,1 ± 0,7 | 8 |
-| ALT (1.018 câu) | 40,5 ± 0,9 | 36 | 46,0 ± 0,8 | 2 |
-| Văn hóa Khmer (450 câu) | 36,2 ± 1,8 | 52 | 46,4 ± 1,4 | 0 |
+| Chiều | Tập test | NLLB-600M gốc | Chặn lặp | Fine-tune tin tức |
+|---|---|---:|---:|---:|
+| Vi→Km | Tin tức | 49,0 (99) | 51,1 (0) | 65,5 (7) |
+| Vi→Km | ALT | 40,5 (36) | 42,1 (0) | 43,8 (6) |
+| Vi→Km | Văn hóa Khmer | 36,2 (52) | 41,7 (0) | 50,8 (6) |
+| Km→Vi | Tin tức | 54,1 (8) | 54,3 (0) | 67,3 (1) |
+| Km→Vi | ALT | 46,0 (2) | 46,2 (0) | 45,2 (1) |
+| Km→Vi | Văn hóa Khmer | 46,4 (0) | 46,2 (0) | 51,1 (0) |
 
-Khi dịch sang tiếng Khmer, model hay bị kẹt và lặp một từ đến hết câu, nhiều nhất ở tập văn hóa. Nếu bỏ các câu bị lặp, điểm Vi→Km của tập văn hóa và ALT bằng nhau (42,4). Bộ tin tức có cặp tham chiếu dịch lệch ý (ví dụ câu đầu tiên của tập test), nên điểm ở đó cũng bị kéo xuống.
+Mức thay đổi của bản fine-tune so với bản gốc (khoảng tin cậy 95%, bootstrap theo cặp):
+
+| Tập test | Vi→Km | Km→Vi |
+|---|---:|---:|
+| Tin tức | +16,4 (15,7 đến 17,2) | +13,3 (12,7 đến 13,8) |
+| ALT | +3,3 (2,6 đến 4,1) | **−0,8 (−1,3 đến −0,2)** |
+| Văn hóa Khmer | +14,6 (12,9 đến 16,3) | +4,7 (3,9 đến 5,6) |
+
+- **Fine-tune giúp nhiều ở tin tức và văn hóa, rất ít ở ALT.** Chiều Km→Vi trên ALT còn giảm nhẹ.
+- **Chặn lặp** (`--no-repeat-ngram 4`) xóa hết câu bị kẹt mà không cần train, nhưng gần như không đổi chất lượng các câu còn lại.
+- **Lỗi từ văn hóa chỉ giảm một phần.** Ở chiều Km→Vi trên 450 câu văn hóa, số câu có "linh mục" giảm từ 14 xuống 2, "nhà thờ" từ 17 xuống 5. Nhưng cả hai bản đều chưa dịch đúng "tụng kinh" (7 câu), nhạc ngũ âm (9 câu) và ghe ngo (5 câu).
+
+Lưu ý khi đọc:
+
+- Mức tăng ở tập văn hóa không chứng minh model hiểu văn hóa Khmer hơn. Phần Khmer của tập này có thể được dịch từ tiếng Việt, nên văn phong có thể gần với dữ liệu train hơn ALT. Nguyên nhân chưa được kiểm tra.
+- Tập test tin tức còn 281/2.000 câu có từ 50% cụm 3 từ chung với một câu train (bộ lọc dùng cụm 5 từ). Bỏ các câu này, bản fine-tune vẫn đạt 64,4 (Vi→Km) và 65,9 (Km→Vi).
+- Mới train một lần, một seed: LoRA rank 32, 28.966 bước, 3 giờ trên T4 miễn phí của Colab. Dev loss vẫn còn giảm nhẹ khi dừng.
 
 **AI giám khảo:** Gemini 4 Neon (cấp độ tư duy "Nâng cao") phát hiện 24/24 lỗi nghĩa cài sẵn và đánh dấu "lệch" 5/16 câu không cài lỗi. Cách làm và giới hạn: [docs/ai_judge.md](docs/ai_judge.md).
 
@@ -90,8 +109,10 @@ tests/              kiểm thử
 ## Việc cần làm
 
 - [x] Baseline NLLB-600M trên toàn bộ tập test
-- [ ] Thử chặn lặp khi dịch
-- [ ] Fine-tune trên tin tức, đo lại trên ba tập
+- [x] Thử chặn lặp khi dịch
+- [x] Fine-tune trên tin tức, đo lại trên ba tập
+- [ ] Tìm hiểu vì sao fine-tune giúp tập văn hóa mà ít giúp ALT
+- [ ] Thêm 100, 300, 1.000 cặp văn hóa vào dữ liệu train
 - [ ] Phân loại lỗi, nhất là từ văn hóa và tên riêng
 - [ ] Hỏi giấy phép của hai bộ dữ liệu
 - [ ] Người đọc được tiếng Khmer kiểm tra lại nhãn của AI
