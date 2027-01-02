@@ -64,6 +64,7 @@ def main():
     ap.add_argument("--train", nargs="+", default=["data/processed/news.train.jsonl"])
     ap.add_argument("--dev", default="data/processed/news.dev.jsonl")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--init", type=Path, help="bắt đầu từ LoRA có sẵn thay vì từ đầu")
     ap.add_argument("--model", default="facebook/nllb-200-distilled-600M")
     ap.add_argument("--hours", type=float, default=3)
     ap.add_argument("--steps", type=int, default=100_000)
@@ -93,6 +94,8 @@ def main():
     state = {"step": 0, "seconds": 0.0, "best": float("inf"), "skipped": 0}
     if state_file.exists():
         model = PeftModel.from_pretrained(base, last, is_trainable=True)
+    elif args.init:
+        model = PeftModel.from_pretrained(base, args.init, is_trainable=True)
     else:
         model = get_peft_model(base, LoraConfig(
             r=args.rank, lora_alpha=2 * args.rank, lora_dropout=0.05,

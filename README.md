@@ -78,6 +78,8 @@ Mức thay đổi của bản fine-tune so với bản gốc (khoảng tin cậy
 - **Chặn lặp** (`--no-repeat-ngram 4`) xóa hết câu bị kẹt mà không cần train, nhưng gần như không đổi chất lượng các câu còn lại.
 - **Lỗi từ văn hóa chỉ giảm một phần.** Ở chiều Km→Vi trên 450 câu văn hóa, số câu có "linh mục" giảm từ 14 xuống 2, "nhà thờ" từ 17 xuống 5. Nhưng cả hai bản đều chưa dịch đúng "tụng kinh" (7 câu), nhạc ngũ âm (9 câu) và ghe ngo (5 câu).
 
+**Thuật ngữ văn hóa:** trong 86 lượt ở tập test văn hóa, bản fine-tune đúng 6 lượt (Vi→Km) và 11 lượt (Km→Vi); bản gốc đúng 4 và 3. Dữ liệu tin tức hầu như không chứa các từ này. Chi tiết: [docs/terms.md](docs/terms.md).
+
 Lưu ý khi đọc:
 
 - Mức tăng ở tập văn hóa không chứng minh model hiểu văn hóa Khmer hơn. Phần Khmer của tập này có thể được dịch từ tiếng Việt, nên văn phong có thể gần với dữ liệu train hơn ALT. Nguyên nhân chưa được kiểm tra.
@@ -97,11 +99,14 @@ scripts/
   run_baseline.py   dịch và chấm nhiều tập một lượt
   finetune.py       fine-tune NLLB bằng LoRA
   run_experiment.py chạy trọn thí nghiệm, tiếp tục được khi bị ngắt
+  run_culture.py    dạy thêm câu văn hóa rồi đo lại
+  score_terms.py    đo độ đúng của thuật ngữ văn hóa
   score_judge.py    chấm AI giám khảo
   textnorm.py       chuẩn hóa văn bản, tìm câu gần trùng
+eval/terms/         bảng 30 thuật ngữ văn hóa Khmer
 eval/judge_check/   40 câu cài lỗi, đáp án, kết quả của Gemini
 notebooks/          notebook Colab
-docs/               ghi chú dữ liệu và AI giám khảo
+docs/               ghi chú dữ liệu, thuật ngữ và AI giám khảo
 results/            điểm của các model
 tests/              kiểm thử
 ```
@@ -112,7 +117,8 @@ tests/              kiểm thử
 - [x] Thử chặn lặp khi dịch
 - [x] Fine-tune trên tin tức, đo lại trên ba tập
 - [ ] Tìm hiểu vì sao fine-tune giúp tập văn hóa mà ít giúp ALT
-- [ ] Thêm 100, 300, 1.000 cặp văn hóa vào dữ liệu train
+- [ ] Thêm 100, 300, 1.000 cặp văn hóa: chạy [`notebooks/culture_colab.ipynb`](notebooks/culture_colab.ipynb)
+- [ ] Người Khmer duyệt bảng thuật ngữ
 - [ ] Phân loại lỗi, nhất là từ văn hóa và tên riêng
 - [ ] Hỏi giấy phép của hai bộ dữ liệu
 - [ ] Người đọc được tiếng Khmer kiểm tra lại nhãn của AI
